@@ -1,0 +1,12 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const admin_middleware_1 = require("../middlewares/admin.middleware");
+const checks_controller_1 = require("../controllers/checks.controller");
+const router = (0, express_1.Router)();
+router.post("/set-check-in-out", admin_middleware_1.isAdmin, checks_controller_1.setCheckInCheckOut);
+router.get("/get-settings/:organizationId", admin_middleware_1.isAdmin, checks_controller_1.getChecksSettings);
+router.get("/analytics-checkin/:organizationId", admin_middleware_1.isAdmin, checks_controller_1.getChecksAnalytics);
+router.get("/monthly-analytics/:organizationId", admin_middleware_1.isAdmin, checks_controller_1.getChecksMonthlyAnalytics);
+router.get("/check-attendance/:organizationId", admin_middleware_1.isAdmin, checks_controller_1.getCheckAttendance);
+exports.default = router;

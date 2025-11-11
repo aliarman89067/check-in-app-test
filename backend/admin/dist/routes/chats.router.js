@@ -1,0 +1,12 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const admin_middleware_1 = require("../middlewares/admin.middleware");
+const chats_controller_1 = require("../controllers/chats.controller");
+const router = (0, express_1.Router)();
+router.get("/:memberId/:organizationId", admin_middleware_1.isAdmin, chats_controller_1.getChats);
+router.post("/presigned-urls", admin_middleware_1.isAdmin, chats_controller_1.getPresignedUrl);
+router.put("/delete-for-me", admin_middleware_1.isAdmin, chats_controller_1.deleteForMe);
+router.delete("/delete-all-chats/:memberId/:organizationId", admin_middleware_1.isAdmin, chats_controller_1.deleteAllChats);
+router.get("/recents/chats/:organizationId", admin_middleware_1.isAdmin, chats_controller_1.getRecentChats);
+exports.default = router;

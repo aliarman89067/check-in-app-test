@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const member_middleware_1 = require("../middleware/member.middleware");
+const task_controller_1 = require("../controllers/task.controller");
+const router = (0, express_1.Router)();
+router.get("/:organizationId", member_middleware_1.isMember, task_controller_1.getTasks);
+router.post("/", member_middleware_1.isMember, task_controller_1.createTask);
+router.put("/complete", member_middleware_1.isMember, task_controller_1.updateTask);
+router.delete("/:taskId", member_middleware_1.isMember, task_controller_1.deleteTask);
+exports.default = router;

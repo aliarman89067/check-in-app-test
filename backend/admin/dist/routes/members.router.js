@@ -1,0 +1,17 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const admin_middleware_1 = require("../middlewares/admin.middleware");
+const members_controller_1 = require("../controllers/members.controller");
+const router = (0, express_1.Router)();
+router.get("/:organizationId", admin_middleware_1.isAdmin, members_controller_1.getMembers);
+router.post("/leave", admin_middleware_1.isAdmin, members_controller_1.addLeave);
+router.get("/leave/:memberId", admin_middleware_1.isAdmin, members_controller_1.getLeave);
+router.put("/leave-update", admin_middleware_1.isAdmin, members_controller_1.updateLeave);
+router.post("/leave-remove", admin_middleware_1.isAdmin, members_controller_1.removeLeave);
+router.delete("/:memberId/:organizationId", admin_middleware_1.isAdmin, members_controller_1.removePendingMember);
+router.post("/add-members", admin_middleware_1.isAdmin, members_controller_1.addMembers);
+router.get("/pending-members/:organizationId", admin_middleware_1.isAdmin, members_controller_1.getPendingMembers);
+router.delete("/delete-pending/:email/:organizationId", admin_middleware_1.isAdmin, members_controller_1.deletePendingMember);
+router.post("/resend-invitation", admin_middleware_1.isAdmin, members_controller_1.resendInvitation);
+exports.default = router;

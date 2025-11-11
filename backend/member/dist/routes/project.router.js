@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const member_middleware_1 = require("../middleware/member.middleware");
+const project_controller_1 = require("../controllers/project.controller");
+const router = (0, express_1.Router)();
+router.get("/project-analytics/:organizationId", member_middleware_1.isMember, project_controller_1.getProjectAnalytics);
+router.get("/projects/:organizationId", member_middleware_1.isMember, project_controller_1.getProjects);
+router.put("/", member_middleware_1.isMember, project_controller_1.updateProject);
+router.put("/completed", member_middleware_1.isMember, project_controller_1.completeProject);
+exports.default = router;

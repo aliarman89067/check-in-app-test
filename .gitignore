@@ -1,0 +1,18 @@
+# Node Modules
+/client/node_modules
+/client/.next
+/backend/admin/node_modules
+/backend/api-gateway/node_modules
+/backend/auth/node_modules
+/backend/email/node_modules
+/backend/employee/node_modules
+/backend/member/node_modules
+
+# Env
+/client/.env
+/backend/admin/.env
+/backend/api-gateway/.env
+/backend/auth/.env
+/backend/email/.env
+/backend/employee/.env
+/backend/member/.env

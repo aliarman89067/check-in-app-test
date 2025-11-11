@@ -1,0 +1,295 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+    provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Status {
+  Pending
+  Working
+  Completed
+}
+
+enum Type {
+  CheckIn
+  CheckOut
+}
+
+enum MemberPendingStatus {
+  pending
+  accepted
+}
+
+enum ChatStatus {
+  SENDING
+  ERROR
+  SENDED
+}
+
+enum IPEnum {
+  ANYWHERE
+  LIMITED
+}
+
+enum RulesEnum {
+  CHECKINOUT
+  CHATSEND
+  PROJECTUPDATE
+  UPDATEMEMBERPROFILE
+}
+
+model OrganizationSettings {
+  id             String       @id @default(auto()) @map("_id") @db.ObjectId
+  checkInTime    Json
+  checkOutTime   Json
+  gracePeriod    Int?
+  organizationId String       @unique @db.ObjectId
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+
+
+model Organization {
+  id               String                @id @default(auto()) @map("_id") @db.ObjectId
+  name             String
+  imageUrl         String
+  adminId          String                @db.ObjectId
+  ipRule           IPEnum  @default(ANYWHERE)
+  rules            RulesEnum[] @default([])
+  ips              String[] @default([])
+  admin            Admin                 @relation(fields: [adminId], references: [id])
+  projects         Project[]
+  settings         OrganizationSettings?
+  members          MemberOrganization[]
+  memberPending    MemberPending[]
+  memberInvitation MemberInvitation[]
+  leaves           Leave[]
+  checks           Check[]
+  tasks            Task[]
+  chats            Chat[]
+  membersInfo      MemberInfo[]
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+}
+
+model Admin {
+  id            String         @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  email         String         @unique
+  password      String?
+  oauth         Boolean
+  image         String?
+  socketId      String
+  organizations Organization[]
+  chatSend      AdminSend[]
+  chatReceive   AdminReceive[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model MemberOrganization {
+  id             String       @id @default(auto()) @map("_id") @db.ObjectId
+  memberId       String       @db.ObjectId
+  member         Member       @relation(fields: [memberId], references: [id])
+  organizationId String       @db.ObjectId
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model MemberPending {
+  id             String              @id @default(auto()) @map("_id") @db.ObjectId
+  email          String              @unique
+  status         MemberPendingStatus @default(pending)
+  designation    String
+  organizationId String              @db.ObjectId
+  organization   Organization        @relation(fields: [organizationId], references: [id])
+}
+
+model MemberInfo {
+  id                String @id @default(auto()) @map("_id") @db.ObjectId
+  designation       String
+  memberId          String @db.ObjectId
+  member            Member @relation(fields: [memberId], references: [id])
+  organizationId    String @db.ObjectId
+  organization      Organization @relation(fields: [organizationId], references: [id])
+}
+
+model Member {
+  id            String               @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  email         String               @unique
+  password      String
+  image         String?
+  socketId      String
+  organizations MemberOrganization[]
+  projects      MemberProject[]
+  checks        Check[]
+  chatsSend     MemberSend[]
+  chatsReceive  MemberReceive[]
+  leaves        Leave[]
+  tasks         Task[]
+  info          MemberInfo[]
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+}
+
+model Check {
+  id                 String       @id @default(auto()) @map("_id") @db.ObjectId
+  isCheckInLate      Boolean
+  isCheckOutEarly    Boolean
+  isGrace            Boolean
+  checkInDifference  Int?         @default(0)
+  checkOutDifference Int?         @default(0)
+  type               Type
+  checkInTime        DateTime?
+  checkOutTime       DateTime?
+  checkInMessage     String?
+  checkOutMessage    String?
+  memberId           String       @db.ObjectId
+  member             Member       @relation(fields: [memberId], references: [id])
+  organizationId     String       @db.ObjectId
+  organization       Organization @relation(fields: [organizationId], references: [id])
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+}
+
+model Leave {
+  id             String       @id @default(auto()) @map("_id") @db.ObjectId
+  memberId       String       @db.ObjectId
+  member         Member       @relation(fields: [memberId], references: [id])
+  organizationId String       @db.ObjectId
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  reason         String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model MemberProject {
+  id        String  @id @default(auto()) @map("_id") @db.ObjectId
+  memberId  String  @db.ObjectId
+  member    Member  @relation(fields: [memberId], references: [id])
+  projectId String  @db.ObjectId
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Project {
+  id             String          @id @default(auto()) @map("_id") @db.ObjectId
+  title          String
+  description    String
+  tags           String[]
+  percentage     Int             @default(0)
+  members        MemberProject[]
+  organizationId String          @db.ObjectId
+  organization   Organization    @relation(fields: [organizationId], references: [id])
+  status         Status          @default(Pending)
+  startDate      DateTime        @default(now())
+  deadline       DateTime
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model MemberSend {
+  id          String  @id @default(auto()) @map("_id") @db.ObjectId
+  chatId      String  @unique
+  chat        Chat    @relation(fields: [chatId], references: [chatId],onDelete:Cascade)
+  MemberId    String  @db.ObjectId
+  deleteForMe Boolean @default(false)
+  member      Member  @relation(fields: [MemberId], references: [id],onDelete:Cascade)
+}
+
+model MemberReceive {
+  id       String @id @default(auto()) @map("_id") @db.ObjectId
+  chatId   String @unique
+  chat     Chat   @relation(fields: [chatId], references: [chatId],onDelete:Cascade)
+  MemberId String @db.ObjectId
+  member   Member @relation(fields: [MemberId], references: [id],onDelete:Cascade)
+}
+
+model AdminSend {
+  id          String  @id @default(auto()) @map("_id") @db.ObjectId
+  chatId      String  @unique
+  chat        Chat    @relation(fields: [chatId], references: [chatId],onDelete:Cascade)
+  deleteForMe Boolean @default(false)
+  adminId     String  @db.ObjectId
+  admin       Admin   @relation(fields: [adminId], references: [id],onDelete:Cascade)
+}
+
+model AdminReceive {
+  id      String @id @default(auto()) @map("_id") @db.ObjectId
+  chatId  String @unique
+  chat    Chat   @relation(fields: [chatId], references: [chatId], onDelete:Cascade)
+  adminId String @db.ObjectId
+  admin   Admin  @relation(fields: [adminId], references: [id], onDelete:Cascade)
+}
+
+model Chat {
+  id                    String          @id @default(auto()) @map("_id") @db.ObjectId
+  chatId                String          @unique
+  text                  String
+  images                String[]
+  files                 Json[]
+  memberSend            MemberSend[]
+  memberReceive         MemberReceive[]
+
+  deleteForEveryone     Boolean @default(false)
+
+  adminSend             AdminSend[]
+  adminReceive          AdminReceive[]
+
+  organizationId        String @db.ObjectId
+  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  status                ChatStatus @default(SENDING)
+  createdAt             DateTime   @default(now())
+  updatedAt             DateTime   @updatedAt
+}
+
+model OtpVerification {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  otp       String
+  email     String
+  expiry    Int
+  isExpired Boolean  @default(false)
+  isCorrect Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([email, otp])
+}
+
+model MemberInvitation {
+  id             String       @id @default(auto()) @map("_id") @db.ObjectId
+  organizationId String       @db.ObjectId
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  memberEmail    String
+  designation    String
+  expiry         Int
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Task {
+  id             String       @id @default(auto()) @map("_id") @db.ObjectId
+  text           String
+  memberId       String       @db.ObjectId
+  member         Member       @relation(fields: [memberId], references: [id])
+  organizationId String       @db.ObjectId
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  isCompleted    Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
